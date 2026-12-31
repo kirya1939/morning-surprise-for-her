@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211331">
+<title>Для тебя 💗</title>
+<style>
+:root{--pink:#ff9acb;--cream:#fff0f8;--purple:#302044}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#241632,#56345f 55%,#a85e83);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;opacity:1;transition:opacity .55s ease}
+.screen.hidden{display:none}
+.panel{width:min(100%,520px);text-align:center}
+.welcome-card{padding:42px 25px;border:1px solid #ffc2e4aa;border-radius:28px;background:linear-gradient(145deg,#ffffff18,#ffffff08);box-shadow:0 18px 60px #130b2380;backdrop-filter:blur(8px)}
+.sparkle{font-size:35px;margin-bottom:12px}
+h1{font-size:clamp(30px,8vw,43px);line-height:1.15;margin:0 0 14px;color:#ffe4f3;text-shadow:0 3px 0 #9e4f82}
+.intro{font-size:17px;line-height:1.5;color:#f8d9ed;margin:0 0 28px}
+button{border:0;border-radius:999px;padding:15px 28px;background:linear-gradient(100deg,#ff9acb,#f4b4dc,#c8a9ff);color:#3a2043;font-size:18px;font-weight:750;box-shadow:0 7px 22px #12091e66;cursor:pointer;transition:transform .2s,filter .2s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+.decor{margin-top:24px;font-size:23px;letter-spacing:9px}
+.frame{overflow:hidden;border:2px solid #f3a5d4;border-radius:18px;background:#17102f;box-shadow:0 0 32px #f08acb55}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#message{opacity:0;transform:translateY(12px);transition:opacity 1.2s ease,transform 1.2s ease;margin:22px 4px 0;font-size:19px;line-height:1.6;color:#ffe6f4}
+#message.show{opacity:1;transform:translateY(0)}
+#hint{font-size:13px;color:#f3cce5;margin-top:12px}
+.back{margin-top:20px;padding:10px 18px;font-size:14px;background:#ffffff20;color:#ffe7f5;border:1px solid #ffffff50;box-shadow:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="screen" id="welcome">
+ <main class="panel">
+  <div class="welcome-card">
+   <div class="sparkle">✦ ♡ ✦</div>
+   <h1>Для тебя,<br>Бусь 💗</h1>
+   <p class="intro">Я приготовил кое-что маленькое.<br>Нажми на кнопку — там сюрприз.</p>
+   <button id="openGift">Нажми сюда ✨</button>
+   <div class="decor">🌷 ✧ 💗 ✧ 🌷</div>
+  </div>
+ </main>
+</section>
+<section class="screen hidden" id="gift">
+ <main class="panel">
+  <div class="frame"><canvas id="screen"></canvas></div>
+  <div id="message">Пусть этот день начнётся с улыбки, принесёт тебе много приятных моментов и поводов для радости. Пусть всё сегодня получится, Бусь! 💗</div>
+  <div id="hint">Собираем для тебя утреннюю открытку…</div>
+  <button class="back" id="backButton">← На первую страницу</button>
+ </main>
+</section>
+<script>
+const welcome=document.getElementById('welcome'),gift=document.getElementById('gift');
+const openGift=document.getElementById('openGift'),backButton=document.getElementById('backButton');
+const img=new Image();img.src='morning.png';
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+const message=document.getElementById('message'),hint=document.getElementById('hint');
+let animationId=0,started=false;
+function showGift(){
+ welcome.classList.add('hidden');gift.classList.remove('hidden');
+ if(!started){started=true;if(img.complete&&img.naturalWidth)startReveal();}
+}
+function startReveal(){
+ const w=img.naturalWidth,h=img.naturalHeight;canvas.width=w;canvas.height=h;
+ const off=document.createElement('canvas');off.width=w;off.height=h;
+ const o=off.getContext('2d');o.drawImage(img,0,0,w,h);
+ let y=0;const rowH=Math.max(2,Math.floor(h/90));
+ ctx.fillStyle='#17102f';ctx.fillRect(0,0,w,h);
+ function reveal(){
+  const end=Math.min(h,y+rowH);
+  ctx.drawImage(off,0,y,w,end-y,0,y,w,end-y);y=end;
+  if(y<h)animationId=requestAnimationFrame(reveal);
+  else{hint.textContent='Открытка готова 💗';setTimeout(()=>message.classList.add('show'),650);}
+ }
+ reveal();
+}
+openGift.addEventListener('click',showGift);
+backButton.addEventListener('click',()=>{cancelAnimationFrame(animationId);gift.classList.add('hidden');welcome.classList.remove('hidden');});
+img.onload=()=>{if(started)startReveal();};
+img.onerror=()=>{hint.textContent='Не удалось загрузить открытку. Проверь файл morning.png.';};
+</script>
+</body></html>
